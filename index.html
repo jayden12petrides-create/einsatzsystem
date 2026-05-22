@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Einsatzsystem</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background-color: #ffffff; }
+        .hidden { display: none !important; }
+
+        /* --- LOGIN DESIGN --- */
+        #login-page {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;
+        }
+        .logo-area {
+            background-color: #ffcc00; padding: 10px 20px; font-weight: bold; font-style: italic;
+            font-size: 32px; color: #0056b3; border-radius: 5px; margin-bottom: 40px; display: flex; align-items: center;
+        }
+        .logo-area .n-box { background: #0056b3; color: #ffcc00; padding: 2px 8px; border-radius: 3px; margin-left: 5px; }
+        .login-box {
+            width: 480px; padding: 40px; border: 1px solid #e0e0e0; box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            text-align: center; border-top: 5px solid #0056b3; background: white;
+        }
+        .login-box h2 { color: #666; font-weight: 300; margin-bottom: 25px; font-size: 24px; }
+        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; }
+        .btn-login { width: 100%; padding: 12px; background-color: #0066cc; color: white; border: none; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .divider { margin: 25px 0; color: #999; font-size: 14px; }
+        .btn-rk { width: 100%; padding: 10px; background: white; border: 1px solid #ccc; cursor: pointer; color: #333; }
+        #error-msg { color: #d32f2f; font-size: 14px; margin-top: 15px; display: none; }
+
+        /* --- DASHBOARD DESIGN --- */
+        #dashboard {
+            max-width: 1000px; margin: 20px auto; border: 1px solid #ccc; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header-top { display: flex; background-color: #ffcc00; }
+        .tab-top { flex: 1; padding: 12px; text-align: center; font-weight: bold; border-right: 1px solid #d1a700; cursor: pointer; }
+        .tab-top.active { border-bottom: 4px solid black; }
+
+        .header-sub { display: flex; background-color: #0056b3; color: white; }
+        .tab-sub { flex: 1; padding: 15px 5px; text-align: center; border-right: 1px solid #00448e; cursor: pointer; font-size: 13px; }
+        .tab-sub.active { background-color: #003d7a; font-weight: bold; text-decoration: underline; }
+
+        .main-content { padding: 30px; background: white; }
+        .data-row { display: flex; align-items: center; margin-bottom: 12px; }
+        .data-label { width: 340px; font-weight: bold; color: #00448e; font-size: 14px; }
+        
+        .input-yellow {
+            flex-grow: 1; padding: 10px; border: 1px solid #d1a700; border-radius: 4px;
+            background-color: #ffcc00; font-weight: bold; text-align: center;
+        }
+        
+        .input-full { flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 3px; font-size: 14px; }
+        .check-box { background: #f0f0f0; border: 1px solid #ccc; padding: 8px 15px; border-radius: 4px; display: flex; align-items: center; }
+        .check-box input { margin-right: 10px; }
+        hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+
+        /* --- VERSICHERUNGSDATEN DESIGN --- */
+        .v-btn-row { display: flex; gap: 5px; margin-bottom: 20px; }
+        .v-btn { 
+            flex: 1; padding: 10px; background-color: #ffdc4d; border: 1px solid #d1a700; 
+            font-weight: bold; color: #00448e; cursor: pointer; text-align: center; border-radius: 2px;
+        }
+        .section-title { font-style: italic; font-weight: bold; color: #00448e; margin: 20px 0 10px 0; }
+
+        /* --- FORMLISTE DESIGN --- */
+        .form-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px; border: 1px solid #eee; margin-bottom: 10px; border-radius: 4px;
+        }
+        .form-info { display: flex; align-items: center; gap: 15px; }
+        .form-status { font-size: 12px; color: #999; }
+        .btn-edit { background-color: #0056b3; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+        .btn-pdf { background-color: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        /* --- MODAL DESIGN --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-box {
+            width: 450px; background: white; border-radius: 2px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            background-color: #337ab7; color: white; padding: 10px 15px; 
+            display: flex; justify-content: space-between; align-items: center; font-weight: bold;
+        }
+        .modal-body { padding: 20px; font-size: 14px; line-height: 1.5; color: #333; }
+        .modal-footer {
+            background-color: #f5f5f5; padding: 10px 15px; display: flex; justify-content: center; gap: 10px;
+        }
+        .btn-modal-yellow {
+            background-color: #ffcc00; border: 1px solid #d1a700; padding: 8px 20px;
+            font-weight: bold; cursor: pointer; border-radius: 4px;
+        }
+
+        /* --- SPEICHER BUTTON --- */
+        .save-container { text-align: center; padding: 30px 0; }
+        .btn-save {
+            width: 80%; padding: 12px; font-size: 18px; font-weight: bold; color: #00448e;
+            background: linear-gradient(to bottom, #ffdb4d 0%, #ffcc00 100%);
+            border: 1px solid #007bff; border-radius: 4px; cursor: pointer;
+        }
+
+        /* --- UNTERSCHRIFTSFELD --- */
+        .sig-container {
+            border: 1px solid #ccc; background-color: #fff; height: 180px; width: 100%; 
+            position: relative; cursor: crosshair; touch-action: none;
+        }
+        .sig-label {
+            position: absolute; top: 5px; left: 10px; color: #ccc; font-size: 40px; font-weight: bold; pointer-events: none;
+        }
+        .sig-hint {
+            position: absolute; bottom: 5px; width: 100%; text-align: center; color: #999; font-size: 12px; font-style: italic; pointer-events: none;
+        }
+
+        /* --- PRINT STYLES (PDF OPTIMIERUNG) --- */
+        @media print {
+            body { background: white !important; color: black !important; }
+            #login-page, .header-top, .header-sub, .save-container, .v-btn-row, .btn-edit, .btn-pdf, .sig-hint, hr {
+                display: none !important;
+            }
+            #dashboard { box-shadow: none !important; border: none !important; max-width: 100% !important; margin: 0 !important; }
+            .main-content { padding: 0 !important; }
+            /* Im Druck alle Inhaltsbereiche einblenden, außer der Formularliste selbst */
+            #content-vers, #content-home, #content-trans, #content-ueber { display: block !important; visibility: visible !important; }
+            #content-form { display: none !important; }
+            
+            .data-row { margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; page-break-inside: avoid; }
+            .data-label { color: #333 !important; width: 250px !important; }
+            .input-full, .input-yellow, select, input { 
+                border: none !important; background: none !important; padding: 0 !important; 
+                text-align: left !important; font-weight: normal !important; appearance: none; -webkit-appearance: none;
+            }
+            .section-title { 
+                background: #f0f0f0 !important; padding: 8px !important; border-left: 5px solid #0056b3 !important; 
+                margin-top: 25px !important; font-style: normal !important; -webkit-print-color-adjust: exact;
+            }
+            .sig-container { border: 1px solid #000 !important; height: 120px !important; }
+            .main-content::before {
+                content: "EINSATZPROTOKOLL - NOTRUF N";
+                display: block; font-size: 22px; font-weight: bold; margin-bottom: 20px;
+                border-bottom: 2px solid #0056b3; padding-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="logo-area">NOTRUF <div class="n-box">N</div></div>
+        <div class="login-box">
+            <h2>Bei Ihrem Konto anmelden</h2>
+            <input type="text" id="username" placeholder="Benutzername oder Handynummer">
+            <input type="password" id="password" placeholder="Passwort">
+            <button class="btn-login" onclick="validateLogin()">Anmelden</button>
+            <div class="divider">Oder anmelden mit</div>
+            <button class="btn-rk">Rettungsdienst Alpenrausch</button>
+            <div id="error-msg">Falscher Name oder Passwort!</div>
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+        <div class="header-top">
+            <div class="tab-top active">🚚 Transportdoku</div>
+            <div class="tab-top">🏥 Sanitäterdoku</div>
+            <div class="tab-top">👨‍⚕️ Notarztdoku</div>
+        </div>
+        <div class="header-sub">
+            <div class="tab-sub" id="tab-v" onclick="showTab('vers')">Versicherungsdaten</div>
+            <div class="tab-sub" id="tab-h" onclick="showTab('home')">Hauptwohnsitz</div>
+            <div class="tab-sub active" id="tab-t" onclick="showTab('trans')">Versorgung/Transport</div>
+            <div class="tab-sub" id="tab-f" onclick="showTab('form')">Formulare</div>
+            <div class="tab-sub" id="tab-u" onclick="showTab('ueber')">Übergabe</div>
+        </div>
+
+        <div class="main-content">
+            
+            <div id="content-vers" class="hidden">
+                <div class="v-btn-row">
+                    <div class="v-btn">Datenabfrage</div>
+                    <div class="v-btn">Ö-SVNR unbekannt</div>
+                    <div class="v-btn" onclick="openModal()">Im Ausland versichert</div>
+                </div>
+
+                <div class="data-row">
+                    <div class="data-label">SVNR:</div>
+                    <input type="text" class="input-full" style="border: 1px solid #a6ff00;">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Versicherung:</div>
+                    <input type="text" class="input-full" value="NÖGKK" style="background-color: #f0f0f0;">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Vorname:</div>
+                    <input type="text" class="input-full" style="background-color: #f0f0f0;">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Nachname:</div>
+                    <input type="text" class="input-full" style="background-color: #f0f0f0;">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Geschlecht:</div>
+                    <select class="input-full" style="background-color: #f0f0f0;">
+                        <option>weiblich</option>
+                        <option>männlich</option>
+                    </select>
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Geburtstag:</div>
+                    <input type="text" class="input-full" style="border: 1px solid #a6ff00; background-color: #f0f0f0;">
+                </div>
+
+                <div class="section-title">Hauptversicherte Person</div>
+
+                <div class="data-row">
+                    <div class="data-label">SVNR:</div>
+                    <input type="text" class="input-full" style="background-color: #f0f0f0;">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Vorname:</div>
+                    <input type="text" class="input-full" style="background-color: #f0f0f0;">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Nachname:</div>
+                    <input type="text" class="input-full" style="background-color: #f0f0f0;">
+                </div>
+                <div class="save-container">
+                    <button class="btn-save" onclick="saveData()">Speichern</button>
+                </div>
+            </div>
+
+            <div id="content-form" class="hidden">
+                <div class="form-list-container">
+                    <div class="form-item">
+                        <div class="form-info">
+                            <span style="font-size: 24px;">📄</span>
+                            <div>
+                                <div>Transportprotokoll</div>
+                                <div class="form-status">Bereit zum Ausdruck</div>
+                            </div>
+                        </div>
+                        <button class="btn-pdf" onclick="window.print()">Als PDF drucken</button>
+                    </div>
+
+                </div>
+                <div class="save-container">
+                    <button class="btn-save" onclick="saveData()">Formulardaten speichern</button>
+                </div>
+            </div>
+
+            <div id="content-home" class="hidden">
+                <div style="display: flex; gap: 20px;">
+                    <div style="flex: 2;">
+                        <div class="data-row">
+                            <div class="data-label">Staat:</div>
+                            <input type="text" class="input-full" value="Österreich">
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">PLZ / Ort:</div>
+                            <div style="display: flex; gap: 5px; flex-grow: 1;">
+                                <input type="text" class="input-full" style="width: 80px; flex-grow: 0;" placeholder="PLZ">
+                                <input type="text" class="input-full" placeholder="Ort">
+                            </div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Straße:</div>
+                            <input type="text" class="input-full" placeholder="Straße">
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Hausnr. / Stiege / Tür:</div>
+                            <div style="display: flex; gap: 5px; flex-grow: 1;">
+                                <input type="text" class="input-full" placeholder="Nr.">
+                                <input type="text" class="input-full" placeholder="Stg.">
+                                <input type="text" class="input-full" placeholder="Tür">
+                            </div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Telefon:</div>
+                            <input type="text" class="input-full" placeholder="Telefonnummer">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="save-container">
+                    <button class="btn-save" onclick="saveData()">Speichern</button>
+                </div>
+            </div>
+
+            <div id="content-trans">
+                <div class="data-row">
+                    <div class="data-label">Zielortauswahl:</div>
+                    <input type="text" class="input-yellow" placeholder="Zielort auswählen">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Einsatzcode:</div>
+                    <input type="text" class="input-yellow" placeholder="Einsatzcode">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Hinfahrt:</div>
+                    <div class="check-box"><input type="checkbox"> Sondersignal</div>
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Transport:</div>
+                    <div class="check-box"><input type="checkbox"> Sondersignal</div>
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Notfallkompetenz Verständigung:</div>
+                    <input type="text" class="input-yellow" placeholder="Notfallkompetenz Verständigung">
+                </div>
+
+                <hr>
+
+                <div class="data-row">
+                    <div class="data-label">Verzögerung / Probleme bei der Übergabe im KH:</div>
+                    <select class="input-full">
+                        <option>Keine</option>
+                        <option>Überlastung der Notaufnahme</option>
+                        <option>Kein Personal verfügbar</option>
+                        <option>Warten auf Bettenzuteilung</option>
+                    </select>
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Bemerkungen:</div>
+                    <input type="text" class="input-full" placeholder="Sonstige Bemerkungen zum Transport">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">KM-Stand Beginn:</div>
+                    <input type="text" class="input-full" placeholder="KM-Stand">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">KM-Stand Ende:</div>
+                    <input type="text" class="input-full" placeholder="KM-Stand">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Verdachtsdiagnose:</div>
+                    <input type="text" class="input-full" placeholder="Verdachtsdiagnose">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">Storno/Endegrund:</div>
+                    <select class="input-full">
+                        <option>auswählen bei Bedarf</option>
+                        <option>Einsatz ordnungsgemäß beendet</option>
+                        <option>Storno durch Leitstelle</option>
+                    </select>
+                </div>
+
+                <hr>
+
+                <div class="data-row">
+                    <div class="data-label">Fahrer:</div>
+                    <input type="text" class="input-full" placeholder="Fahrer">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">1. Sanitäter:</div>
+                    <input type="text" class="input-full" placeholder="1. Sanitäter">
+                </div>
+                <div class="data-row">
+                    <div class="data-label">2. Sanitäter:</div>
+                    <input type="text" class="input-full" placeholder="2. Sanitäter">
+                </div>
+
+                <div class="save-container">
+                    <button class="btn-save" onclick="saveData()">Speichern</button>
+                </div>
+            </div>
+
+            <div id="content-ueber" class="hidden">
+                <div class="section-title">Bestätigung der Übernahme / Übergabe</div>
+                
+                <div style="display: flex; gap: 20px; align-items: flex-start;">
+                    <div style="flex: 1;">
+                        <div class="sig-container">
+                            <span class="sig-label">X</span>
+                            <div class="sig-hint">Unterschrift Übernehmende(r)</div>
+                        </div>
+                        <button style="margin-top: 5px; font-size: 11px; cursor: pointer;">Feld leeren</button>
+                    </div>
+
+                    <div style="flex: 1;">
+                        <div class="data-row">
+                            <div class="data-label" style="width: 150px;">Übernommen von:</div>
+                            <input type="text" class="input-full" placeholder="Name Arzt / Pflegekraft">
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label" style="width: 150px;">Abteilung/Station:</div>
+                            <input type="text" class="input-full" placeholder="z.B. Interne / Schockraum">
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label" style="width: 150px;">Uhrzeit:</div>
+                            <input type="time" class="input-full" value="20:30">
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+                
+                <div class="data-row">
+                    <div class="data-label">Dokumente/Wertsachen übergeben:</div>
+                    <div class="check-box"><input type="checkbox"> Ja, inkl. Patienteneigentum</div>
+                </div>
+
+                <div class="save-container">
+                    <button class="btn-save" onclick="saveData()">Einsatz abschließen & Protokoll senden</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="ausland-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>Im Ausland versichert</span>
+                <span style="cursor:pointer" onclick="closeModal()">✖</span>
+            </div>
+            <div class="modal-body">
+                Sie können jetzt direkt alle Felder <b>manuell befüllen</b>. Achten Sie auf die passenden Felder lt. <b>Europäischer Krankenversicherungskarte (EKVK)</b>.
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-yellow" onclick="closeModal()">Information gelesen!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function validateLogin() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            if (user === "RDPK-9571" && pass === "19964") {
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('dashboard').classList.remove('hidden');
+            } else {
+                document.getElementById('error-msg').style.display = "block";
+            }
+        }
+
+        function showTab(type) {
+            document.getElementById('content-vers').classList.add('hidden');
+            document.getElementById('content-trans').classList.add('hidden');
+            document.getElementById('content-home').classList.add('hidden');
+            document.getElementById('content-ueber').classList.add('hidden');
+            document.getElementById('content-form').classList.add('hidden');
+
+            document.getElementById('tab-v').classList.remove('active');
+            document.getElementById('tab-t').classList.remove('active');
+            document.getElementById('tab-h').classList.remove('active');
+            document.getElementById('tab-u').classList.remove('active');
+            document.getElementById('tab-f').classList.remove('active');
+
+            document.getElementById('content-' + type).classList.remove('hidden');
+            let tabId = 'tab-' + type.charAt(0);
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function openModal() { document.getElementById('ausland-modal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('ausland-modal').classList.add('hidden'); }
+        function saveData() { alert("Daten erfolgreich gespeichert!"); }
+    </script>
+</body>
+</html>
